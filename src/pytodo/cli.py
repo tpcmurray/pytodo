@@ -1,6 +1,6 @@
 import argparse
 from .storage import TodoStore
-from .commands import cmd_add, cmd_list, cmd_done, cmd_delete
+from .commands import cmd_add, cmd_list, cmd_done, cmd_delete, cmd_export_markdown
 from .utils import console
 
 def main():
@@ -35,6 +35,13 @@ def main():
     del_p = subparsers.add_parser("delete", aliases=["rm"], help="Delete task")
     del_p.add_argument("id", help="Task id (can be partial)")
     del_p.set_defaults(func=cmd_delete)
+
+    # export-md
+    export_p = subparsers.add_parser("export-md", help="Export tasks to markdown")
+    export_p.add_argument("-o", "--output", help="Output file path (optional)")
+    export_p.add_argument("--all", "--show-done", action="store_true", dest="show_done",
+                         help="Also export completed tasks")
+    export_p.set_defaults(func=cmd_export_markdown)
 
     args = parser.parse_args()
 

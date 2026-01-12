@@ -1,7 +1,8 @@
 from datetime import datetime
 from .models import TodoItem
 from .utils import console, error, success, print_tasks
-from typing import Optional
+from typing import Optional, List, TextIO
+import os
 
 def cmd_add(args, store):
     text = " ".join(args.text)
@@ -49,3 +50,46 @@ def cmd_delete(args, store):
         return 0
     error("Could not delete task")
     return 1
+
+def cmd_export_markdown(args, store):
+    tasks = store.all()
+    filtered_tasks = [task for task in tasks if args.show_done or not task.done]
+
+    def format_task(task: TodoItem) -> str:
+        # Create markdown checkbox line with optional details
+        checkbox = "[x]" if task.done else "[ ]"
+        line = f"- {checkbox} {task.text}"
+
+        # Add optional metadata
+        details = []
+        if task.priority > 0:
+            details.append(f"Priority: {task.priority}")
+        if task.due:
+            details.append(f"Due: {task.due}")
+        if task.project:
+            details.append(f"Project: {task.project}")
+        if task.tags:
+            details.append(f"Tags: {', '.join(task.tags)}")
+
+        if details:
+            line += f" _{' | '.join(details)}_"
+        
+        return line
+
+    markdown_content = "\n".join(format_task(task) for task in filtered_tasks)
+
+    if args.output:
+        try:
+            # Expand potential ~ or relative paths
+            output_path = os.path.expanduser(args.output)
+            with open(output_path, 'w') as f:
+                f.write(markdown_content)
+            success(f"Exported tasks to {output_path}")
+        except IOError as e:
+            error(f"Could not write to file: {e}")
+            return 1
+    else:
+        # Print to stdout if no file specified
+        print(markdown_content)
+
+    return 0
