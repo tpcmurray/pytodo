@@ -49,3 +49,12 @@ def cmd_delete(args, store):
         return 0
     error("Could not delete task")
     return 1
+
+def cmd_export(args, store):
+    try:
+        output_path = store.export_to_markdown(args.output)
+        success(f"Tasks exported to {output_path}")
+        return 0
+    except Exception as e:
+        error(f"Failed to export tasks: {e}")
+        return 1

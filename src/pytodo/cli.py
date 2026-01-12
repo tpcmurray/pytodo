@@ -1,6 +1,6 @@
 import argparse
 from .storage import TodoStore
-from .commands import cmd_add, cmd_list, cmd_done, cmd_delete
+from .commands import cmd_add, cmd_list, cmd_done, cmd_delete, cmd_export
 from .utils import console
 
 def main():
@@ -35,6 +35,12 @@ def main():
     del_p = subparsers.add_parser("delete", aliases=["rm"], help="Delete task")
     del_p.add_argument("id", help="Task id (can be partial)")
     del_p.set_defaults(func=cmd_delete)
+
+    # export
+    export_p = subparsers.add_parser("export", help="Export tasks to markdown")
+    export_p.add_argument("-o", "--output", default=None,
+                          help="Output file path (default: ~/.pytodo/tasks.md)")
+    export_p.set_defaults(func=cmd_export)
 
     args = parser.parse_args()
 
